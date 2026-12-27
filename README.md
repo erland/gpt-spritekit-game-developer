@@ -1,82 +1,49 @@
-# SpriteKit Game Designer & Developer — GPT-byggprojekt
+# SpriteKit Game Designer & Developer
 
-Detta repository är den kanoniska källan för en specialiserad GPT för speldesign och 2D-spelutveckling med Swift, SpriteKit och tvOS.
+Specialiserad assistent för speldesign och utveckling av 2D-spel för Apple TV/tvOS med Swift och SpriteKit. macOS är utvecklings- och testplattform.
 
-Git-historiken och GitHub Releases används för versionshistorik. Repositoryt innehåller därför endast aktuella konfigurations-, kunskaps-, referens- och distributionsfiler.
+## Distributioner
 
-## Aktuell distribution
+GPT Byggaren **1.7.1** används som versionslåst, incheckad originalbyggmotor. Projektversionen finns i `VERSION`; GitHub Release-taggen `vMAJOR.MINOR.PATCH` styr releaseartefakterna.
 
-Fallback-versionen för vanliga preview-byggen finns i `VERSION`. Vid publicerad GitHub Release används release-taggen i formatet `vMAJOR.MINOR.PATCH` som versionskälla.
+Alla sex runtimes härleds från samma canonical instruktion:
 
-## Börja här
+| Mål | ZIP-suffix |
+|---|---|
+| ChatGPT Chat | chat |
+| Claude Projects | claude-project |
+| Claude Skills | claude-skills |
+| Claude Plugin | claude-plugin |
+| OpenCode | opencode |
+| OpenAI Plugin | plugin |
 
-1. Läs `config/GPT-CONFIGURATION.md`.
-2. Följ `config/BUILDER-CHECKLIST.md` när Custom GPT:n skapas eller uppdateras.
-3. Använd `config/FINAL-INSTRUCTIONS.md` som GPT Instructions.
-4. Använd `config/CONVERSATION-STARTERS.md` som conversation starters.
-5. Ladda upp exakt de 16 filer som anges i `config/KNOWLEDGE-UPLOAD-MANIFEST.md` som Knowledge.
+Läs `START-HERE.md` i Chat-paketet. För Claude Plugin installeras ZIP-paketet där värdmiljön stödjer egna plugins; den enda skillen anropas i Claude Code med `/spritekit-game-developer:spritekit-game-development`. Ingen separat start-skill behövs.
+Custom GPT-konfigurationen i `config/` är historisk och Custom GPT är inte ett aktivt distributionsmål.
 
-## Centrala filer
+## Källor
 
-- `config/` — aktuell konfiguration för GPT Builder.
-- `knowledge/` — de 16 kanoniska Knowledge-filerna.
-- `reference-project/` — aktuellt tvOS/macOS SpriteKit-referensprojekt för utveckling och test; det laddas inte upp permanent som GPT Knowledge.
-- `portable/START-HERE.md` — startinstruktion för den portabla Chat-distributionen.
-- `scripts/` — deterministisk build och validering av distributionspaketen.
-- `.github/workflows/build-distributions.yml` — bygger preview-artifacts och release-assets.
+- `gpt-project.yaml`: canonical runtime- och capability-kontrakt.
+- `canonical/core.md` och `canonical/skills/spritekit-game-development/behavior.md`: gemensam instruktion och specialiserat beteende.
+- `knowledge/`: 16 referensfiler.
+- `conversation-starters/`: aktuella startförslag.
+- `reference-project/`: tvOS/macOS-referensprojekt, inte permanent Knowledge.
+- `project-status.yaml`, `STATUS.md` och `docs/development-plan.md`: status och plan.
+- `docs/migration-1.7.1.md`: migration, spårbarhet, kontrollresultat och kvarstående verifiering.
 
-## Git och CI
-
-Kunskapsbasen och referensprojektet innehåller stöd för projektspecifik `.gitignore`, delade Xcode-schemes och GitHub Actions för macOS-tester och tvOS Simulator-build.
-
-## Buildergränser
-
-- Slutlig instruktion ligger under GPT Builders gräns på 8 000 Unicode-tecken.
-- Knowledge-uppsättningen består av 16 filer.
-- `config/KNOWLEDGE-UPLOAD-MANIFEST.md` är sanningskälla för vilka filer som ska laddas upp.
-
-## Språk
-
-Chattsvar kan följa användarens språk. Tekniska projektartefakter skrivs på engelska. Användarsynlig speltext kan lokaliseras till svenska eller annat uttryckligen önskat språk.
-
-## Grafikansvar
-
-GPT:n planerar, specificerar, granskar och integrerar spelassets. Polerad sprite- och tileset-produktion delegeras normalt till en separat grafikskapare via ett standardiserat Asset Request Package.
-
-## Portable Chat-distribution och releases
-
-Repositoryt bygger två distributionspaket från samma kanoniska GPT-underlag:
-
-- `spritekit-developer-custom-gpt-vX.Y.Z.zip` för installation och arkivering av Custom GPT-konfigurationen.
-- `spritekit-developer-chat-vX.Y.Z.zip` för användning i en vanlig ChatGPT-konversation. Bifoga paketet och be ChatGPT läsa `START-HERE.md` först.
-
-Kör lokalt:
+## Bygg och verifiera
 
 ```bash
-python3 scripts/build_distributions.py
-python3 scripts/validate_distributions.py
+python3 -m pip install PyYAML
+python3 scripts/build_distributions.py --project-root . --version "$(cat VERSION)"
+python3 scripts/validate_distributions.py --project-root .
+python3 scripts/validate_generated_delivery.py --project-root . --version "$(cat VERSION)" --dist-dir dist --project-zip "dist/spritekit-game-developer-project-$(cat VERSION).zip" --require-current-targets
+(cd dist && sha256sum -c SHA256SUMS.txt)
 ```
 
-Vanliga push-, pull request- och manuella workflow-körningar använder `VERSION` som paketversion. När en GitHub Release publiceras används i stället release-taggen som versionskälla. En release med taggen `v1.1.0` producerar därför paket med `v1.1.0` i filnamn och intern versionsmetadata. Release-taggen måste följa `vMAJOR.MINOR.PATCH` (SemVer).
+CI (`.github/workflows/ci.yml`) bygger och validerar alla sju ZIP-paket. Releaseflödet (`.github/workflows/release.yml`) publicerar sex runtimepaket, komplett projekt-ZIP, manifest och checksummor.
 
+## Runtimebegränsningar
 
-## GPT Byggaren 1.5.0
+Speldesign, kodförslag och granskning kan göras utan kodexekvering eller filsystem. Faktiska filändringar, ZIP-exporter och testkörningar kräver lämpliga hostverktyg. Ingen projektspecifik Engine ZIP behövs. Native Swift/Xcode-, tvOS-, controller- och playtest kräver lämplig Apple-miljö och får inte påstås verifierade enbart från distributionsbygget.
 
-Migreringen är **7/7 komplett**. Canonical instruktion finns i `assistant/instructions.md`; legacy-källan `config/FINAL-INSTRUCTIONS.md` bevaras. Build, validering och aktivt distributionsset härleds från `runtime-distribution-registry.yaml`.
-
-Bevarat genom migreringen:
-- version `1.0.0`
-- 16/16 Knowledge-filer
-- instruktion inom GPT Builder-gränsen
-- projekt-zip som sanningskälla
-- zip-slip/path traversal-kontroll
-- separat arbetsmapp och oförändrat originalarkiv
-- Swift/SpriteKit/tvOS som primär teknisk profil
-- macOS som utvecklings-/testplattform
-- controller- och TV-UX-krav
-- asset-specifikation, granskning och integration
-- tydlig skillnad mellan faktiskt körda tester, statiska kontroller och manuell granskning
-- Git/CI-principer och faktisk workflow-verifiering
-- referensprojektets roll som utvecklings-/testunderlag, inte permanent Knowledge
-
-Aktiva runtimes är Chat och Custom GPT. OpenCode är compatibility-bedömd som equivalent candidate men inte aktiv. Claude Projects och OpenAI Plugin är reduced candidates och inte aktiva distributionsmål.
+Svara på användarens språk; teknisk kod och projektdokumentation skrivs på engelska. Polerad spelgrafik delegeras normalt till en separat grafikskapare.

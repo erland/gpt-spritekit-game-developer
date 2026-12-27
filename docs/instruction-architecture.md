@@ -1,0 +1,3 @@
+# Instruction architecture
+
+The project uses modular_skills with one skill. `canonical/core.md` holds shared behavior and host capability fallback. `canonical/skills/spritekit-game-development/behavior.md` holds all game design and development behavior, unchanged from the legacy assistant instruction. The skill owns the 16 reference documents in `knowledge/`, with no runtime scripts or assets. All six runtimes project these sources. The older assistant and Builder configuration are historical source evidence, not independent active instructions. A router skill is unnecessary for a single skill.

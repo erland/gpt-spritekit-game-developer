@@ -10,6 +10,8 @@ permissions:
 jobs:
   release:
     runs-on: ubuntu-latest
+    env:
+      RELEASE_TAG: ${{ github.event.release.tag_name }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -20,16 +22,17 @@ jobs:
       - name: Validate release tag
         shell: bash
         run: |
-          [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || {
-            echo "Release tag must be vMAJOR.MINOR.PATCH, got: $GITHUB_REF_NAME" >&2
+          [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || {
+            echo "Release tag must be vMAJOR.MINOR.PATCH, got: $RELEASE_TAG" >&2
             exit 1
           }
       - name: Build and validate
         shell: bash
         run: |
-          VERSION="${GITHUB_REF_NAME#v}"
+          VERSION="${RELEASE_TAG#v}"
           python scripts/build_distributions.py --project-root . --version "$VERSION"
           python scripts/validate_distributions.py --project-root .
+          python scripts/validate_generated_delivery.py --project-root . --version "$VERSION" --dist-dir dist --project-zip "dist/spritekit-game-developer-project-$VERSION.zip" --require-current-targets
       - name: Verify release package set and checksums
         shell: bash
         run: |
@@ -40,14 +43,13 @@ jobs:
           import os
           from pathlib import Path
 
-          version = os.environ["GITHUB_REF_NAME"].removeprefix("v")
+          version = os.environ["RELEASE_TAG"].removeprefix("v")
           project = "spritekit-game-developer"
-          suffixes = ("project", "chat", "plugin", "claude-project", "claude-skills", "opencode")
+          suffixes = ("project", "chat", "plugin", "claude-project", "claude-skills", "claude-plugin", "opencode")
           expected = {f"{project}-{suffix}-{version}.zip" for suffix in suffixes}
           actual = {path.name for path in Path(".").glob("*.zip")}
-          missing = expected - actual
-          if missing:
-              raise SystemExit(f"Missing release archives: {sorted(missing)}")
+          if actual != expected:
+              raise SystemExit(f"Unexpected release archive set: missing={sorted(expected - actual)}, extra={sorted(actual - expected)}")
           manifest = json.loads(Path("DELIVERY-MANIFEST.json").read_text(encoding="utf-8"))
           if manifest.get("version") != version:
               raise SystemExit("Delivery manifest has incorrect release version")
@@ -61,4 +63,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
-          gh release upload "$GITHUB_REF_NAME" dist/*.zip dist/SHA256SUMS.txt dist/DELIVERY-MANIFEST.json --clobber
+          gh release upload "$RELEASE_TAG" dist/*.zip dist/SHA256SUMS.txt dist/DELIVERY-MANIFEST.json --clobber

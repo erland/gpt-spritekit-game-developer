@@ -1,7 +1,7 @@
-# Migration status (2026-10-30)
+# Status — 1.3.0
 
-Canonical GPT Byggaren engine 1.6.33 selftest: PASS. Project and five peer distributions built with original engine: PASS. Original distribution validator: PASS. Swift/Xcode project has not been compiled in this Linux runtime; native tvOS and controller testing remain manual gates.
+Migration from GPT Byggaren 1.6.33 to 1.7.1. The original engine self-test, project lint (identical historical instructions and starter copy only), six peer distribution builds, distribution validator, delivery validator and checksums pass locally. The distribution packages retain the single SpriteKit skill and 16 knowledge documents; no runtime Engine ZIP is required.
 
-Historical GPT Byggaren 1.5 contract, registry, migration notes and validators are retained as reference but no longer used by the active CI/release workflows.
+GitHub Actions has not yet been verified for this revision. Live installation and behavior on each host, native Xcode/tvOS builds, physical controller testing and playtests remain pending. Structural validation does not establish runtime parity.
 
-2026-10-30 follow-up: project skill schema now accepts required `skills.resource_policy: explicit`. Original engine lint: 0 errors / 1 informational duplication warning (source preservation). Project delivery check: PASS. Project distributions rebuild and validator: PASS. GitHub PR #4 remains draft; this local project archive is not yet committed to its branch.
+See [migration record](docs/migration-1.7.1.md).
