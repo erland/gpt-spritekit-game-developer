@@ -1,3 +1,35 @@
 schema_version: 1
-project_id: spritekit-game-developer
-status: migrated_pending_native_tests
+project:
+  id: spritekit-game-developer
+  name: SpriteKit Game Designer & Developer
+delivery:
+  mode: github
+plan:
+  path: docs/development-plan.md
+  total_steps: 6
+progress:
+  current_phase: host_acceptance
+  current_step: 6
+  last_completed_step: 5
+  completed_steps:
+  - 1
+  - 2
+  - 3
+  - 4
+  - 5
+state:
+  overall: warning
+  blocking_issues: []
+  warnings:
+  - Host acceptance, GitHub Actions, native Xcode/tvOS and controller tests pending
+next_step:
+  recommended: 6
+  title: Review PR and verify host acceptance
+  reason: Local distribution checks pass; live runtime behavior still not verified
+resume:
+  supported: true
+  required_files:
+  - gpt-project.yaml
+  - project-status.yaml
+  - docs/development-plan.md
+  human_readable_status: STATUS.md

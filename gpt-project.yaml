@@ -5,15 +5,15 @@ project:
   language: sv
   description: Apple TV SpriteKit game design and development assistant
 structure:
-  canonical_root: src
+  canonical_root: canonical
   instructions:
     path: canonical
     required: true
   conversation_starters:
-    path: config
+    path: conversation-starters
     required: true
   runtime_policy:
-    path: canonical
+    path: canonical/policies
     required: false
   knowledge:
     path: knowledge
@@ -48,7 +48,7 @@ runtime:
   primary: none
   chat_zip:
     enabled: true
-    bundle_distribution_engine: true
+    bundle_distribution_engine: false
     role: peer_distribution
     allow_richer_runtime_than_custom_gpt: true
     entrypoint: START-HERE.md
@@ -63,17 +63,17 @@ runtime:
       runtime: runtime
     include:
       instructions:
-      - src/instructions/system.md
+      - canonical/core.md
+      - canonical/skills/**/behavior.md
       policies:
-      - src/runtime-policy/*.md
+      - canonical/policies/*.md
       conversation_starters:
-      - src/conversation-starters/**
+      - conversation-starters/**
       knowledge:
       - knowledge/**
       schemas:
       - schemas/**
-      scripts:
-      - scripts/**
+      scripts: []
       templates:
       - templates/**
     exclude:
@@ -124,15 +124,6 @@ runtime:
     skills:
       enabled: true
       directory: .opencode/skills
-      definitions:
-      - id: gpt-project-workflow
-        name: gpt-project-workflow
-        description: Planera, återuppta och fortsätt ett GPT Byggaren-projekt utifrån
-          faktisk projektstatus.
-        references:
-        - docs/dynamic-planning.md
-        - docs/resume-flow.md
-        - docs/next-step-recommendation.md
     validation:
       require_agents_md: true
       require_runtime_contract: true
@@ -192,6 +183,12 @@ runtime:
       block_on_instruction_limit: true
       block_on_knowledge_limit: true
       block_on_misleading_core_functionality: true
+  claude_plugin:
+    enabled: true
+    role: peer_distribution
+    mode: claude_plugin
+    templates:
+      readme: templates/README.claude-plugin.md.tpl
 skills:
   contract_version: 1
   mode: explicit
@@ -258,7 +255,9 @@ tools:
   tools: []
 release:
   github:
-    enabled: false
+    enabled: true
+    workflow: .github/workflows/release.yml
+    version_source: github_release_tag
   local:
     enabled: true
 artifacts:
@@ -318,6 +317,7 @@ artifacts:
     validation_report: validation_report
     parity_report: parity_report
     checksums: checksums
+    claude_plugin_zip: runtime_package
 workspace_state:
   contract_version: 1
   workspace:
@@ -363,6 +363,7 @@ build_system:
   - claude_skills
   - opencode
   - plugin
+  - claude_plugin
   runtime_targets:
     chat:
       runtime_id: chatgpt_chat
@@ -394,6 +395,12 @@ build_system:
       builder: plugin
       artifact_type: plugin_zip
       filename_pattern: <project-id>-plugin-<version>.zip
+    claude_plugin:
+      builder: claude_plugin
+      runtime_key: claude_plugin
+      runtime_id: claude_plugin
+      artifact_type: claude_plugin_zip
+      filename_pattern: <project-id>-claude-plugin-<version>.zip
   output_root: dist
   working_root: build
   deterministic_zip: true
@@ -405,3 +412,16 @@ build_system:
   - .git/**
   - '**/__pycache__/**'
   - '**/.pytest_cache/**'
+  runtime_target_contract: 2
+build:
+  build_claude_plugin_zip: true
+runtime_parity:
+  registered_runtimes:
+  - chatgpt_chat
+  - openai_plugin
+  - claude_project
+  - claude_skills
+  - opencode
+  - claude_plugin
+ci:
+  workflow: .github/workflows/ci.yml

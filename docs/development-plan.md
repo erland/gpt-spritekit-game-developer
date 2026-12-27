@@ -1,6 +1,10 @@
-# Development plan
+# Migration development plan
 
-1. Preserve legacy instructions and the 16 Knowledge documents.
-2. Build five peer distributions with pinned GPT Byggaren engine 1.6.33.
-3. Validate archive contents and platform-specific limitations.
-4. Run Xcode/tvOS tests on macOS before claiming runtime parity.
+1. Inventory source and preserve all instructions, knowledge and reference project.
+2. Review canonical project model and runtime mapping.
+3. Verify and install GPT Byggaren 1.7.1 canonical engine; classify build-only scripts.
+4. Build and validate project and six peer distributions.
+5. Update documentation, status, CI and release checks; retain historical validators for traceability.
+6. Verify delivery and review host acceptance: install plugins, exercise representative workflows on each host, run native Xcode/tvOS tests on macOS and controller/playtests on Apple TV.
+
+Steps 1–5 and structural delivery checks in step 6 are complete locally; host acceptance, GitHub Actions and native testing are pending.
